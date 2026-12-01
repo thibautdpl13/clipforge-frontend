@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ClipForge | #1 AI Video Editor and Clipping Tool</title>
-    <meta name="description" content="Drop a raw take or video file, and ClipForge frames your full 16:9 footage inside a 9:16 portrait canvas with black bars, random 45-second start points, and subtitles.">
+    <meta name="description" content="Drop a raw take or video file, and ClipForge turns any footage into polished 9:16 vertical clips in one click.">
     
     <!-- Exact Adjusted Two-Prong Flame Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='16 10 72 80'%3E%3Cdefs%3E%3ClinearGradient id='flameGrad' x1='50%25' y1='0%25' x2='50%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23F59E0B'/%3E%3Cstop offset='100%25' stop-color='%23D97706'/%3E%3C/linearGradient%3E%3ClinearGradient id='flameGrad2' x1='50%25' y1='0%25' x2='50%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FBBF24'/%3E%3Cstop offset='100%25' stop-color='%23F59E0B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M44 12C44 12 24 40 24 62C24 77 35 88 50 88C65 88 76 77 76 62C76 40 44 12 44 12Z' fill='url(%23flameGrad)'/%3E%3Cpath d='M62 18C62 18 44 42 44 60C44 72 53 82 62 82C71 82 80 72 80 60C80 42 62 18 62 18Z' fill='url(%23flameGrad2)'/%3E%3C/svg%3E">
@@ -155,7 +155,7 @@
                     Turn any footage into a polished clip 10x faster.
                 </h1>
                 <p class="text-zinc-400 text-base sm:text-lg leading-relaxed max-w-2xl">
-                    Drop a raw take or video file, and ClipForge turns it into a 9:16 portrait clip from a random 45-second start point with black bars on top and bottom, no cutting, and subtitles—built for speed, accuracy, and creative flexibility.
+                    Drop a raw take or video file, and ClipForge edits and sizes it into a 9:16 vertical clip in one click. Built for speed, accuracy, and creative flexibility without cutting your frame.
                 </p>
 
                 <!-- Technical Spec Strip -->
@@ -165,12 +165,12 @@
                         <p class="text-sm sm:text-base font-bold text-zinc-200 mt-0.5">1080 x 1920</p>
                     </div>
                     <div>
-                        <p class="text-[11px] font-mono text-zinc-400 uppercase">Clip Length</p>
-                        <p class="text-sm sm:text-base font-bold text-zinc-200 mt-0.5">Random 45s</p>
+                        <p class="text-[11px] font-mono text-zinc-400 uppercase">Format</p>
+                        <p class="text-sm sm:text-base font-bold text-zinc-200 mt-0.5">9:16 Vertical</p>
                     </div>
                     <div>
                         <p class="text-[11px] font-mono text-zinc-400 uppercase">Framing</p>
-                        <p class="text-sm sm:text-base font-bold text-zinc-200 mt-0.5">No Cutting</p>
+                        <p class="text-sm sm:text-base font-bold text-zinc-200 mt-0.5">Full Frame</p>
                     </div>
                 </div>
             </div>
@@ -179,7 +179,7 @@
             <div class="lg:col-span-6 bg-surface-900 border border-surface-800 rounded-lg p-6 sm:p-10">
                 <div id="upload-section">
                     <div class="flex items-center justify-between mb-4">
-                        <span class="text-xs font-mono uppercase tracking-wider text-zinc-400">Drop a video link or upload a file</span>
+                        <span class="text-xs font-mono uppercase tracking-wider text-zinc-400">Upload a file</span>
                         <span id="status-badge" class="text-[11px] font-mono text-zinc-400">Ready</span>
                     </div>
 
@@ -190,7 +190,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16"></path>
                             </svg>
                             <p id="file-label" class="text-sm sm:text-base font-semibold text-zinc-200 break-all">Drop a raw take or upload a file (MP4, MOV, WebM)</p>
-                            <p id="file-meta" class="text-xs text-zinc-400 mt-1.5">Up to 250 MB • Random 45s start • Black bars top &amp; bottom • Subtitles</p>
+                            <p id="file-meta" class="text-xs text-zinc-400 mt-1.5">Up to 250 MB • Full-frame 9:16 vertical export</p>
                         </div>
                     </label>
 
@@ -202,7 +202,7 @@
                 <!-- Skeleton & Progress Loader State -->
                 <div id="loading-section" role="status" aria-live="polite" class="hidden py-6 space-y-4">
                     <div class="flex items-center justify-between text-xs font-mono text-accent-400">
-                        <span>AI CLIPPING, LETTERBOXING &amp; SUBTITLES...</span>
+                        <span>CLIPPING &amp; REFRAMING TO 1080x1920...</span>
                         <span id="elapsed-timer">0s</span>
                     </div>
                     <div class="w-full bg-surface-950 h-2 rounded-lg overflow-hidden border border-surface-800">
@@ -212,7 +212,7 @@
                         <div class="h-24 bg-surface-850 rounded-lg animate-pulse border border-surface-800"></div>
                         <div class="h-24 bg-surface-850 rounded-lg animate-pulse border border-surface-800"></div>
                     </div>
-                    <p class="text-xs text-zinc-400">Your video creation process—now on autopilot. Keep this tab open while it renders.</p>
+                    <p class="text-xs text-zinc-400">Your video creation process is now on autopilot. Keep this tab open while it renders.</p>
                 </div>
 
                 <!-- Portrait Preview & Download Result State -->
@@ -236,7 +236,7 @@
             <div class="flex items-center justify-between mb-8">
                 <div>
                     <h2 id="recent-renders-heading" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Recent clips</h2>
-                    <p class="text-sm text-zinc-400 mt-1">Preview or download your 9:16 letterboxed clips anytime from your workspace.</p>
+                    <p class="text-sm text-zinc-400 mt-1">Preview or download your 9:16 vertical clips anytime from your dashboard.</p>
                 </div>
                 <button onclick="fetchRecentRenders()" class="bg-surface-900 hover:bg-surface-850 border border-surface-800 text-zinc-200 font-semibold px-3.5 py-2 rounded-lg text-xs transition-colors">
                     Refresh
@@ -257,11 +257,11 @@
             <div id="recent-renders-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </section>
 
-        <!-- Full-Frame Letterbox Output Preview Section -->
+        <!-- Full-Frame Output Preview Section -->
         <section id="preview-demo" aria-labelledby="preview-heading" class="mb-24 border-t border-surface-800 pt-16">
             <div class="mb-8">
-                <h2 id="preview-heading" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Full-frame 9:16 letterboxing &amp; subtitles</h2>
-                <p class="text-sm text-zinc-400 mt-1">Every pixel of your horizontal frame stays visible inside a 9:16 portrait canvas with black bars on top and bottom, no cutting, and subtitles.</p>
+                <h2 id="preview-heading" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Full-frame 9:16 reframing</h2>
+                <p class="text-sm text-zinc-400 mt-1">Every pixel of your horizontal frame stays visible inside a 9:16 portrait canvas with no cutting.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
@@ -274,28 +274,27 @@
                     <div class="aspect-video bg-surface-950 border-2 border-accent-500 rounded-lg flex flex-col items-center justify-center p-4 text-center">
                         <span class="text-xs font-mono font-bold text-accent-400 uppercase">Full Source Footage</span>
                         <span class="text-xs text-zinc-300 mt-1">No cutting or cropping</span>
-                        <span class="text-[11px] font-mono text-zinc-400 mt-1">Random 45s start point</span>
+                        <span class="text-[11px] font-mono text-zinc-400 mt-1">16:9 horizontal input</span>
                     </div>
                 </div>
 
-                <!-- 9:16 Portrait Export Frame with Top/Bottom Black Bars & Subtitles -->
+                <!-- 9:16 Portrait Export Frame -->
                 <div class="bg-surface-900 border border-surface-800 rounded-lg p-6">
                     <div class="flex justify-between items-center mb-3 text-xs font-mono text-zinc-400">
                         <span>OUTPUT: 1080x1920 (9:16)</span>
-                        <span class="text-accent-400">BLACK BARS + SUBTITLES</span>
+                        <span class="text-accent-400">FULL FRAME KEPT</span>
                     </div>
                     <div class="h-64 bg-surface-950 border border-surface-800 rounded-lg flex items-center justify-center p-3">
                         <div class="h-full aspect-[9/16] bg-black border-2 border-accent-500 rounded-lg flex flex-col justify-between p-2 text-center">
                             <div class="flex-1 flex items-center justify-center text-[10px] font-mono text-zinc-400">
-                                BLACK BAR TOP
+                                9:16 CANVAS
                             </div>
                             <div class="w-full bg-surface-850 border border-surface-800 py-4 px-1.5 rounded flex flex-col items-center justify-center">
                                 <span class="text-[10px] font-mono text-white font-bold">FULL LANDSCAPE</span>
                                 <span class="text-[9px] font-mono text-accent-400 mt-0.5">NO CUTTING</span>
                             </div>
                             <div class="flex-1 flex flex-col items-center justify-center gap-1">
-                                <span class="text-[10px] font-mono font-bold text-white bg-black/90 px-1.5 py-0.5 rounded">SUBTITLES</span>
-                                <span class="text-[9px] font-mono text-zinc-400">BLACK BAR BOTTOM</span>
+                                <span class="text-[9px] font-mono text-zinc-400">1080 x 1920</span>
                             </div>
                         </div>
                     </div>
@@ -307,7 +306,7 @@
         <section id="pricing" aria-labelledby="pricing-heading" class="border-t border-surface-800 pt-16">
             <div class="mb-10">
                 <h2 id="pricing-heading" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Pricing</h2>
-                <p class="text-sm text-zinc-400 mt-1">Get free clips to start, or scale your creative output for solo workflows and business teams.</p>
+                <p class="text-sm text-zinc-400 mt-1">Get free clips to start, or pick a monthly plan for higher clip limits.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -320,10 +319,10 @@
                             <span class="text-3xl font-extrabold text-white">$0</span>
                             <span class="text-xs text-zinc-400">/month</span>
                         </div>
-                        <p class="text-xs text-zinc-400 mb-6 leading-relaxed">Get free clips and test automated 9:16 letterboxing and subtitles right away.</p>
+                        <p class="text-xs text-zinc-400 mb-6 leading-relaxed">Try ClipForge on your own footage with no upfront cost.</p>
                         <ul class="space-y-2.5 text-xs text-zinc-300 mb-8 border-t border-surface-800 pt-4">
-                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-zinc-500 rounded-full"></span><span>1 free clip included</span></li>
-                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-zinc-500 rounded-full"></span><span>1080x1920 black bars + subtitles</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-zinc-500 rounded-full"></span><span>1 clip included</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-zinc-500 rounded-full"></span><span>1080x1920 vertical export</span></li>
                             <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-zinc-500 rounded-full"></span><span>250 MB upload limit</span></li>
                         </ul>
                     </div>
@@ -340,11 +339,11 @@
                             <span class="text-3xl font-extrabold text-white">$19</span>
                             <span class="text-xs text-zinc-400">/month</span>
                         </div>
-                        <p class="text-xs text-zinc-400 mb-6 leading-relaxed">Turn raw takes into polished vertical clips faster for everyday posting.</p>
+                        <p class="text-xs text-zinc-400 mb-6 leading-relaxed">Turn raw takes into vertical clips for consistent weekly uploads.</p>
                         <ul class="space-y-2.5 text-xs text-zinc-300 mb-8 border-t border-surface-800 pt-4">
                             <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>30 clips per month</span></li>
-                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>1080p black bars + subtitles</span></li>
-                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>Standard queue</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>1080x1920 vertical export</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>250 MB upload limit</span></li>
                         </ul>
                     </div>
                     <button onclick="handlePaidTierClick('Starter')" class="w-full bg-surface-800 hover:bg-surface-850 text-white font-bold py-2.5 rounded-lg text-xs transition-colors border border-surface-800">
@@ -363,11 +362,11 @@
                             <span class="text-3xl font-extrabold text-white">$49</span>
                             <span class="text-xs text-zinc-400">/month</span>
                         </div>
-                        <p class="text-xs text-zinc-400 mb-6 leading-relaxed">Built for speed, accuracy, and higher monthly short-form output.</p>
+                        <p class="text-xs text-zinc-400 mb-6 leading-relaxed">Built for creators scaling up their monthly short-form clip volume.</p>
                         <ul class="space-y-2.5 text-xs text-zinc-300 mb-8 border-t border-surface-800 pt-4">
                             <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>120 clips per month</span></li>
-                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>High-bitrate H.264 + subtitles</span></li>
-                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>Fast-start web muxing</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>1080x1920 vertical export</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>250 MB upload limit</span></li>
                         </ul>
                     </div>
                     <button onclick="handlePaidTierClick('Pro')" class="w-full bg-accent-500 hover:bg-accent-400 text-surface-950 font-bold py-2.5 rounded-lg text-xs transition-colors">
@@ -383,11 +382,11 @@
                             <span class="text-3xl font-extrabold text-white">$149</span>
                             <span class="text-xs text-zinc-400">/month</span>
                         </div>
-                        <p class="text-xs text-zinc-400 mb-6 leading-relaxed">Scale your creative output and business without scaling overhead.</p>
+                        <p class="text-xs text-zinc-400 mb-6 leading-relaxed">Scale your creative output without monthly clip caps.</p>
                         <ul class="space-y-2.5 text-xs text-zinc-300 mb-8 border-t border-surface-800 pt-4">
                             <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>Unlimited monthly clips</span></li>
-                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>Priority worker allocation</span></li>
-                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>Direct email support</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>1080x1920 vertical export</span></li>
+                            <li class="flex items-center gap-2"><span aria-hidden="true" class="w-1.5 h-1.5 bg-accent-500 rounded-full"></span><span>250 MB upload limit</span></li>
                         </ul>
                     </div>
                     <button onclick="handlePaidTierClick('Agency')" class="w-full bg-surface-800 hover:bg-surface-850 text-white font-bold py-2.5 rounded-lg text-xs transition-colors border border-surface-800">
@@ -1224,7 +1223,7 @@
             selectedFile = null;
             document.getElementById("video-file-input").value = "";
             document.getElementById("file-label").innerText = "Drop a raw take or upload a file (MP4, MOV, WebM)";
-            document.getElementById("file-meta").innerText = "Up to 250 MB • Random 45s start • Black bars top & bottom • Subtitles";
+            document.getElementById("file-meta").innerText = "Up to 250 MB • Full-frame 9:16 vertical export";
             document.getElementById("status-badge").innerText = "Ready";
             document.getElementById("generate-btn").setAttribute("disabled", "true");
             document.getElementById("result-section").classList.add("hidden");
