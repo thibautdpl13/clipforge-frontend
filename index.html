@@ -189,7 +189,7 @@
                             <svg class="w-9 h-9 text-zinc-400 mb-3" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16"></path>
                             </svg>
-                            <p id="file-label" class="text-sm sm:text-base font-semibold text-zinc-200 break-all">Drop a raw take or upload a file (MP4, MOV, WebM)</p>
+                            <p id="file-label" class="text-sm sm:text-base font-semibold text-zinc-200 break-all">Drop a raw take/Upload a file (MP4, MOV, WebM)</p>
                             <p id="file-meta" class="text-xs text-zinc-400 mt-1.5">Up to 250 MB • Full-frame 9:16 vertical export</p>
                         </div>
                     </label>
@@ -1222,7 +1222,7 @@
         function resetApp() {
             selectedFile = null;
             document.getElementById("video-file-input").value = "";
-            document.getElementById("file-label").innerText = "Drop a raw take or upload a file (MP4, MOV, WebM)";
+            document.getElementById("file-label").innerText = "Drop a raw take/Upload a file (MP4, MOV, WebM)";
             document.getElementById("file-meta").innerText = "Up to 250 MB • Full-frame 9:16 vertical export";
             document.getElementById("status-badge").innerText = "Ready";
             document.getElementById("generate-btn").setAttribute("disabled", "true");
