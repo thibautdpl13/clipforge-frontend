@@ -251,7 +251,7 @@
             </div>
 
             <div id="recent-renders-empty" class="hidden bg-surface-900 border border-surface-800 rounded-lg p-6 text-sm text-zinc-400">
-                No clips yet. Drop a raw take or upload a file above to get started with ClipForge.
+                No clips yet. Drop a raw take/Upload a file (MP4, MOV, WebM) above to get started with ClipForge.
             </div>
 
             <div id="recent-renders-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
@@ -486,7 +486,10 @@
                 <div>
                     <div class="flex justify-between items-center mb-1">
                         <label for="password-input" class="block text-xs font-medium text-zinc-300">Password</label>
-                        <button type="button" id="generate-pwd-btn" onclick="generateStrongPassword()" class="text-[11px] text-accent-400 hover:text-accent-300 font-medium">Generate strong password</button>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="forgot-pwd-btn" onclick="openForgotPasswordModal()" class="hidden text-[11px] text-zinc-400 hover:text-white font-medium">Forgot password?</button>
+                            <button type="button" id="generate-pwd-btn" onclick="generateStrongPassword()" class="text-[11px] text-accent-400 hover:text-accent-300 font-medium">Generate strong password</button>
+                        </div>
                     </div>
                     <div class="relative">
                         <input type="password" id="password-input" autocomplete="new-password" placeholder="Minimum 8 characters" oninput="handlePasswordInput(this.value)" class="w-full bg-surface-950 border border-surface-800 rounded-lg px-3.5 py-2 pr-14 text-white focus:outline-none focus:border-accent-500 text-sm">
@@ -532,6 +535,33 @@
         </div>
     </div>
 
+    <!-- Forgot Password Modal -->
+    <div id="forgot-password-modal" role="dialog" aria-modal="true" aria-labelledby="forgot-password-title" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+        <div class="bg-surface-900 border border-surface-800 max-w-md w-full rounded-lg p-6 relative">
+            <button onclick="closeForgotPasswordModal()" aria-label="Close reset password modal" class="absolute top-4 right-4 text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+
+            <h2 id="forgot-password-title" class="text-xl font-extrabold text-white mb-1">Reset your password</h2>
+            <p class="text-xs text-zinc-400 mb-4">Enter your account email and we will send a password reset link if an account exists.</p>
+
+            <div class="space-y-3">
+                <div>
+                    <label for="reset-email-input" class="block text-xs font-medium text-zinc-300 mb-1">Email</label>
+                    <input type="email" id="reset-email-input" autocomplete="email" placeholder="you@domain.com" class="w-full bg-surface-950 border border-surface-800 rounded-lg px-3.5 py-2 text-white focus:outline-none focus:border-accent-500 text-sm">
+                </div>
+
+                <button id="reset-submit-btn" onclick="handleForgotPasswordSubmit()" class="w-full bg-accent-500 hover:bg-accent-400 disabled:bg-surface-800 disabled:text-zinc-400 text-surface-950 font-bold py-2.5 rounded-lg text-sm transition-colors">
+                    Send reset link
+                </button>
+
+                <div class="pt-2 text-center border-t border-surface-800/80">
+                    <button type="button" onclick="closeForgotPasswordModal(); openAuthModal('login');" class="text-xs text-accent-400 hover:text-accent-300 font-semibold underline">
+                        Back to Log in
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Legal Modals -->
     <div id="terms-modal" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
         <div class="bg-surface-900 border border-surface-800 max-w-lg w-full rounded-lg p-6 max-h-[85vh] flex flex-col">
@@ -570,7 +600,7 @@
                 <button onclick="closeLegalModal('refund')" aria-label="Close Refund modal" class="text-zinc-400 hover:text-white text-xl">&times;</button>
             </div>
             <div class="overflow-y-auto space-y-3 text-xs text-zinc-300 leading-relaxed flex-1 pr-1">
-                <p>Start with free clips to test output quality before upgrading. Unused paid plans can be refunded within 7 days by contacting <a href="mailto:support@clipforge.ai" class="text-accent-400 underline">support@clipforge.ai</a>.</p>
+                <p>Start with free clips to test output quality before choosing a paid plan. For billing or refund requests, contact <a href="mailto:support@clipforge.ai" class="text-accent-400 underline">support@clipforge.ai</a>.</p>
             </div>
             <button onclick="closeLegalModal('refund')" class="mt-4 w-full bg-surface-800 hover:bg-surface-850 text-white font-semibold py-2 rounded-lg text-xs">Close</button>
         </div>
@@ -579,13 +609,16 @@
     <!-- Frontend Application Script -->
     <script>
         const API_BASE = "https://clipforge-backend-4t73.onrender.com";
+        const UPLOAD_TIMEOUT_MS = 120000;
         let currentUser = JSON.parse(localStorage.getItem("clipforge_user")) || null;
         let authToken = localStorage.getItem("clipforge_token") || null;
         let selectedFile = null;
         let isSubmittingAuth = false;
+        let isSubmittingReset = false;
         let isUploadingVideo = false;
         let timerInterval = null;
         let currentAuthMode = "signup";
+        let activeVideoObjectUrl = null;
 
         document.addEventListener("DOMContentLoaded", () => {
             updateUIState();
@@ -595,6 +628,7 @@
             document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
                     closeAuthModal();
+                    closeForgotPasswordModal();
                     closePrivacyPortal();
                     closeLegalModal("terms");
                     closeLegalModal("privacy");
@@ -615,6 +649,40 @@
                 toast.classList.add("opacity-0");
                 setTimeout(() => toast.remove(), 300);
             }, 4500);
+        }
+
+        function setOutputVideoUrl(nextUrl) {
+            const player = document.getElementById("output-video-player");
+            const downloadLink = document.getElementById("download-link");
+            const previousUrl = activeVideoObjectUrl;
+
+            activeVideoObjectUrl = nextUrl || null;
+            if (nextUrl) {
+                player.src = nextUrl;
+                downloadLink.href = nextUrl;
+                downloadLink.download = "clipforge_vertical_highlight.mp4";
+            } else {
+                player.pause();
+                player.removeAttribute("src");
+                player.load();
+                downloadLink.removeAttribute("href");
+            }
+
+            if (previousUrl && previousUrl !== nextUrl) {
+                setTimeout(() => URL.revokeObjectURL(previousUrl), 1000);
+            }
+        }
+
+        function handleUnauthorizedSession(message = "Session expired. Please log in again.") {
+            localStorage.removeItem("clipforge_token");
+            localStorage.removeItem("clipforge_user");
+            currentUser = null;
+            authToken = null;
+            updateUIState();
+            fetchRecentRenders();
+            document.getElementById("profile-dropdown").classList.add("hidden");
+            showToast(message, "error");
+            openAuthModal("login");
         }
 
         function handleHashRouting() {
@@ -692,7 +760,7 @@
                 openAuthModal("signup");
                 return;
             }
-            showToast(`Checkout integration for ${planName} is ready to link to Stripe.`, "info");
+            showToast(`Paid plan selection for ${planName} is not connected to billing yet.`, "info");
         }
 
         function setAuthMode(mode, prefillEmail = "") {
@@ -700,6 +768,7 @@
             const title = document.getElementById("auth-modal-title");
             const subtitle = document.getElementById("auth-modal-subtitle");
             const pwdInput = document.getElementById("password-input");
+            const forgotPwdBtn = document.getElementById("forgot-pwd-btn");
             const genPwdBtn = document.getElementById("generate-pwd-btn");
             const strengthContainer = document.getElementById("password-strength-container");
             const complianceFields = document.getElementById("signup-compliance-fields");
@@ -715,6 +784,7 @@
                 subtitle.innerText = "Welcome back. Open your dashboard and keep creating.";
                 pwdInput.autocomplete = "current-password";
                 pwdInput.placeholder = "Enter your password";
+                forgotPwdBtn.classList.remove("hidden");
                 genPwdBtn.classList.add("hidden");
                 strengthContainer.classList.add("hidden");
                 complianceFields.classList.add("hidden");
@@ -725,6 +795,7 @@
                 subtitle.innerText = "Create your account to get free clips right away.";
                 pwdInput.autocomplete = "new-password";
                 pwdInput.placeholder = "Minimum 8 characters";
+                forgotPwdBtn.classList.add("hidden");
                 genPwdBtn.classList.remove("hidden");
                 strengthContainer.classList.remove("hidden");
                 complianceFields.classList.remove("hidden");
@@ -741,6 +812,53 @@
 
         function closeAuthModal() {
             document.getElementById("auth-modal").classList.add("hidden");
+        }
+
+        function openForgotPasswordModal() {
+            const currentEmail = document.getElementById("email-input").value.trim();
+            closeAuthModal();
+            if (currentEmail) {
+                document.getElementById("reset-email-input").value = currentEmail;
+            }
+            document.getElementById("forgot-password-modal").classList.remove("hidden");
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById("forgot-password-modal").classList.add("hidden");
+        }
+
+        async function handleForgotPasswordSubmit() {
+            if (isSubmittingReset) return;
+            const email = document.getElementById("reset-email-input").value.trim();
+            if (!email || !email.includes("@")) {
+                showToast("Enter a valid email address.", "error");
+                return;
+            }
+
+            isSubmittingReset = true;
+            const btn = document.getElementById("reset-submit-btn");
+            if (btn) btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    showToast(data.message || "If an account exists for that email, a reset link has been sent.", "success");
+                    closeForgotPasswordModal();
+                    openAuthModal("login", email);
+                } else {
+                    showToast(typeof data.detail === "string" ? data.detail : "Could not process password reset request.", "error");
+                }
+            } catch (err) {
+                showToast("Network error reaching the server.", "error");
+            } finally {
+                isSubmittingReset = false;
+                if (btn) btn.disabled = false;
+            }
         }
 
         function openPrivacyPortal() {
@@ -1005,6 +1123,10 @@
                     method: "POST",
                     headers: { "Authorization": `Bearer ${authToken}` }
                 });
+                if (res.status === 401) {
+                    handleUnauthorizedSession();
+                    return;
+                }
                 const data = await res.json();
                 if (res.ok) {
                     showToast("Account deletion scheduled for 30 days from now.", "info");
@@ -1048,6 +1170,10 @@
                 const res = await fetch(`${API_BASE}/api/renders`, {
                     headers: { "Authorization": `Bearer ${authToken}` }
                 });
+                if (res.status === 401) {
+                    handleUnauthorizedSession();
+                    return;
+                }
                 if (!res.ok) return;
                 const data = await res.json();
                 const renders = data.renders || [];
@@ -1114,6 +1240,10 @@
             const res = await fetch(url, {
                 headers: { "Authorization": `Bearer ${authToken}` }
             });
+            if (res.status === 401) {
+                handleUnauthorizedSession();
+                throw new Error("Unauthorized");
+            }
             if (!res.ok) throw new Error("Failed to load saved render");
             return await res.blob();
         }
@@ -1122,16 +1252,15 @@
             try {
                 const blob = await fetchSavedRenderBlob(renderId, false);
                 const videoUrl = URL.createObjectURL(blob);
-                document.getElementById("output-video-player").src = videoUrl;
-                const downloadLink = document.getElementById("download-link");
-                downloadLink.href = videoUrl;
-                downloadLink.download = "clipforge_vertical_highlight.mp4";
+                setOutputVideoUrl(videoUrl);
                 document.getElementById("upload-section").classList.add("hidden");
                 document.getElementById("loading-section").classList.add("hidden");
                 document.getElementById("result-section").classList.remove("hidden");
                 document.getElementById("workspace").scrollIntoView({ behavior: "smooth" });
             } catch (err) {
-                showToast("Could not load clip preview.", "error");
+                if (err.message !== "Unauthorized") {
+                    showToast("Could not load clip preview.", "error");
+                }
             }
         }
 
@@ -1147,7 +1276,9 @@
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 5000);
             } catch (err) {
-                showToast("Could not download clip.", "error");
+                if (err.message !== "Unauthorized") {
+                    showToast("Could not download clip.", "error");
+                }
             }
         }
 
@@ -1178,21 +1309,27 @@
             const formData = new FormData();
             formData.append("file", selectedFile);
 
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
+
             try {
                 const res = await fetch(`${API_BASE}/upload-and-clip`, {
                     method: "POST",
                     headers: { "Authorization": `Bearer ${authToken}` },
-                    body: formData
+                    body: formData,
+                    signal: controller.signal
                 });
+
+                if (res.status === 401) {
+                    handleUnauthorizedSession();
+                    resetApp();
+                    return;
+                }
 
                 if (res.ok) {
                     const blob = await res.blob();
                     const videoUrl = URL.createObjectURL(blob);
-
-                    document.getElementById("output-video-player").src = videoUrl;
-                    const downloadLink = document.getElementById("download-link");
-                    downloadLink.href = videoUrl;
-                    downloadLink.download = "clipforge_vertical_highlight.mp4";
+                    setOutputVideoUrl(videoUrl);
 
                     currentUser.clips_remaining = Math.max(0, currentUser.clips_remaining - 1);
                     if (["free", "demo"].includes(currentUser.tier)) {
@@ -1206,14 +1343,19 @@
                     document.getElementById("result-section").classList.remove("hidden");
                     showToast("Clip ready.", "success");
                 } else {
-                    const err = await res.json();
+                    const err = await res.json().catch(() => ({}));
                     showToast(err.detail || "Clip rendering failed.", "error");
                     resetApp();
                 }
             } catch (err) {
-                showToast("Connection error during upload.", "error");
+                if (err.name === "AbortError") {
+                    showToast("Upload timed out. Check if the server is awake and try again.", "error");
+                } else {
+                    showToast("Connection error during upload.", "error");
+                }
                 resetApp();
             } finally {
+                clearTimeout(timeoutId);
                 clearInterval(timerInterval);
                 isUploadingVideo = false;
             }
@@ -1221,6 +1363,7 @@
 
         function resetApp() {
             selectedFile = null;
+            setOutputVideoUrl(null);
             document.getElementById("video-file-input").value = "";
             document.getElementById("file-label").innerText = "Drop a raw take/Upload a file (MP4, MOV, WebM)";
             document.getElementById("file-meta").innerText = "Up to 250 MB • Full-frame 9:16 vertical export";
