@@ -609,7 +609,7 @@
     <!-- Frontend Application Script -->
     <script>
         const API_BASE = "https://clipforge-backend-4t73.onrender.com";
-        const UPLOAD_TIMEOUT_MS = 120000;
+        const UPLOAD_TIMEOUT_MS = 3600000;
         let currentUser = JSON.parse(localStorage.getItem("clipforge_user")) || null;
         let authToken = localStorage.getItem("clipforge_token") || null;
         let selectedFile = null;
